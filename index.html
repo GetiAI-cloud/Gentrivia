@@ -1,258 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GenTrivia</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Pacifico&family=Lilita+One&family=Fredoka:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#1a1a4e;overflow-x:hidden}
-#gt{font-family:'Plus Jakarta Sans',sans-serif;background:linear-gradient(135deg,#1a1a4e 0%,#2d1b69 40%,#1a3a5c 100%);color:#f0eeff;min-height:100vh;display:flex;flex-direction:column;align-items:center;position:relative;overflow-x:hidden}
-.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s infinite alternate}
-@keyframes twinkle{0%{opacity:0.1}100%{opacity:0.8}}
-.screen{width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;position:absolute;top:0;left:0;z-index:1;opacity:0;pointer-events:none;transform:translateY(30px);transition:opacity 0.5s cubic-bezier(.4,0,.2,1),transform 0.5s cubic-bezier(.4,0,.2,1)}
-.screen.active{opacity:1;pointer-events:all;transform:translateY(0);position:relative}
-.screen.enter-up{animation:enterUp 0.5s cubic-bezier(.4,0,.2,1) forwards}
-.screen.enter-down{animation:enterDown 0.5s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes enterUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
-@keyframes enterDown{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:translateY(0)}}
-.ripple-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
-.ripple-circle{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,0.35),rgba(167,139,250,0.15));transform:scale(0);animation:rippleOut 0.7s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes rippleOut{0%{transform:scale(0);opacity:1}100%{transform:scale(25);opacity:0}}
-.welcome-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:520px;width:100%}
-.wl-eyebrow{font-family:'Fredoka',sans-serif;font-size:0.85rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,209,102,0.7);margin-bottom:1rem}
-.wl-logo{font-family:'Pacifico',cursive;font-size:4rem;line-height:1.1;background:linear-gradient(135deg,#ffd166,#ff6b9d,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.5rem}
-.wl-tagline{font-family:'Fredoka',sans-serif;font-size:1.15rem;color:rgba(255,255,255,0.5);margin-bottom:2.5rem;line-height:1.6}
-.wl-btn{background:linear-gradient(135deg,#ffd166,#ff6b9d);border:none;border-radius:50px;color:#1a0a2e;font-family:'Lilita One',cursive;font-size:1.1rem;padding:1rem 2.5rem;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:0.6rem;margin-bottom:2rem}
-.wl-btn:hover{transform:scale(1.05);box-shadow:0 8px 30px rgba(255,107,157,0.35)}
-.wl-btn:active{transform:scale(0.97)}
-.wl-badges{display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem}
-.badge{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);border-radius:50px;padding:0.4rem 1rem;font-size:0.75rem;font-family:'Fredoka',sans-serif;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:0.4rem}
-.wl-deco{display:flex;gap:1.25rem;justify-content:center}
-.deco-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:1.1rem 1.5rem;text-align:center;min-width:110px;transition:transform 0.2s,border-color 0.2s}
-.deco-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.22)}
-.deco-num{font-family:'Lilita One',cursive;font-size:1.6rem;background:linear-gradient(135deg,#ffd166,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.deco-lbl{font-family:'Fredoka',sans-serif;font-size:0.75rem;color:rgba(255,255,255,0.35);margin-top:0.2rem}
-.setup-wrap{width:100%;max-width:520px}
-.setup-back{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:rgba(255,255,255,0.35);cursor:pointer;margin-bottom:1.5rem;font-family:'Fredoka',sans-serif;transition:color 0.2s,transform 0.2s;background:none;border:none}
-.setup-back:hover{color:rgba(255,255,255,0.7);transform:translateX(-3px)}
-.setup-header{text-align:center;margin-bottom:1.75rem}
-.setup-title{font-family:'Righteous',cursive;font-size:1.8rem;background:linear-gradient(135deg,#ffd166,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.3rem}
-.setup-sub{font-family:'Fredoka',sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.4)}
-.card{background:rgba(255,255,255,0.07);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.13);border-radius:20px;padding:2rem;width:100%}
-.field{margin-bottom:1.25rem}
-.field-label{font-family:'Fredoka',sans-serif;font-size:0.85rem;letter-spacing:0.1em;color:rgba(255,209,102,0.75);margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem}
-.gt-inp{width:100%;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.13);border-radius:10px;color:#f0eeff;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;padding:0.8rem 1rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
-.gt-inp:focus{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,0.1)}
-.diff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem}
-.diff-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;color:rgba(255,255,255,0.45);font-family:'Fredoka',sans-serif;font-size:0.85rem;padding:0.65rem 0.4rem;cursor:pointer;transition:all 0.2s;text-align:center}
-.diff-btn:hover{border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);transform:translateY(-2px)}
-.diff-btn.sel{border-color:#ffd166;background:rgba(255,209,102,0.12);color:#ffd166;transform:translateY(-2px)}
-.count-row{display:flex;gap:0.5rem;flex-wrap:wrap}
-.count-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:50px;color:rgba(255,255,255,0.45);font-family:'Fredoka',sans-serif;font-size:0.85rem;padding:0.5rem 1.2rem;cursor:pointer;transition:all 0.2s}
-.count-btn:hover{border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);transform:translateY(-2px)}
-.count-btn.sel{border-color:#a78bfa;background:rgba(167,139,250,0.12);color:#a78bfa;transform:translateY(-2px)}
-.gt-start{width:100%;background:linear-gradient(135deg,#ffd166,#ff6b9d);border:none;border-radius:12px;color:#1a0a2e;font-family:'Lilita One',cursive;font-size:1.05rem;padding:0.9rem;cursor:pointer;transition:opacity 0.2s,transform 0.15s,box-shadow 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem;letter-spacing:0.04em;margin-top:0.25rem}
-.gt-start:hover{opacity:0.92;transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,107,157,0.3)}
-.gt-start:active{transform:scale(0.98)}
-.gt-start:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none}
-.gt-status{font-size:0.78rem;color:rgba(255,255,255,0.3);text-align:center;margin-top:0.75rem;min-height:1rem;display:flex;align-items:center;justify-content:center;gap:0.5rem}
-.spin{width:12px;height:12px;border:1.5px solid rgba(255,255,255,0.12);border-top-color:#ffd166;border-radius:50%;animation:sp 0.7s linear infinite;flex-shrink:0}
-@keyframes sp{to{transform:rotate(360deg)}}
-.game-wrap{width:100%;max-width:520px}
-.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem}
-.hud-topic{font-family:'Righteous',cursive;font-size:0.85rem;letter-spacing:0.06em;color:#ffd166;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hud-right{display:flex;align-items:center;gap:1rem}
-.hud-score{font-family:'Lilita One',cursive;font-size:1rem;color:#ff6b9d}
-.hud-q{font-size:0.72rem;color:rgba(255,255,255,0.3);font-family:'Fredoka',sans-serif}
-.prog-track{height:5px;background:rgba(255,255,255,0.08);border-radius:5px;margin-bottom:1.5rem;overflow:hidden}
-.prog-fill{height:100%;background:linear-gradient(90deg,#ffd166,#ff6b9d);border-radius:5px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
-.q-num{font-family:'Fredoka',sans-serif;font-size:0.7rem;letter-spacing:0.18em;color:rgba(255,255,255,0.25);text-transform:uppercase;margin-bottom:0.35rem}
-.q-text{font-size:1rem;font-weight:600;line-height:1.6;color:#f0eeff;margin-bottom:1.4rem;animation:fadeSlideIn 0.4s ease forwards}
-@keyframes fadeSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.opts{display:flex;flex-direction:column;gap:0.5rem}
-.opt{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.11);border-radius:10px;color:#c8c0e8;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;padding:0.8rem 1rem;text-align:left;transition:border-color 0.15s,background 0.15s,transform 0.15s;display:grid;grid-template-columns:26px 1fr;align-items:center;gap:0.75rem;width:100%;animation:fadeSlideIn 0.4s ease forwards;opacity:0}
-.opt:nth-child(1){animation-delay:0.05s}.opt:nth-child(2){animation-delay:0.1s}.opt:nth-child(3){animation-delay:0.15s}.opt:nth-child(4){animation-delay:0.2s}
-.opt:hover:not(:disabled){border-color:rgba(255,255,255,0.28);background:rgba(255,255,255,0.09);transform:translateX(4px)}
-.opt.ok{border-color:#4ade80;background:rgba(74,222,128,0.1);color:#4ade80}
-.opt.ng{border-color:#f87171;background:rgba(248,113,113,0.1);color:#f87171}
-.opt:disabled{cursor:default;transform:none}
-.opt-ltr{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);font-size:0.62rem;font-weight:600;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.35)}
-.ok .opt-ltr{background:rgba(74,222,128,0.13);border-color:#4ade80;color:#4ade80}
-.ng .opt-ltr{background:rgba(248,113,113,0.13);border-color:#f87171;color:#f87171}
-.fact-box{margin-top:1rem;background:rgba(255,209,102,0.06);border:1px solid rgba(255,209,102,0.15);border-radius:10px;padding:0.8rem 1rem;font-size:0.82rem;line-height:1.6;color:rgba(255,255,255,0.2);transition:color 0.4s}
-.fact-box.show{color:rgba(255,255,255,0.6)}
-.fact-label{font-family:'Fredoka',sans-serif;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:#ffd166;margin-bottom:0.25rem}
-.next-row{display:flex;justify-content:flex-end;margin-top:0.85rem}
-.gt-next{background:transparent;border:1px solid rgba(255,209,102,0.45);border-radius:8px;color:#ffd166;cursor:pointer;font-family:'Righteous',cursive;font-size:0.85rem;padding:0.5rem 1.2rem;transition:background 0.15s,transform 0.15s;display:none}
-.gt-next:hover{background:rgba(255,209,102,0.08);transform:translateX(3px)}
-.res-hero{text-align:center;padding:1.5rem 0 1.25rem}
-.res-ring{width:130px;height:130px;margin:0 auto 1.1rem}
-.res-ring svg{width:100%;height:100%}
-.res-num{font-family:'Pacifico',cursive;font-size:3rem;background:linear-gradient(135deg,#ffd166,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;animation:popIn 0.5s cubic-bezier(.175,.885,.32,1.275) 0.3s both}
-@keyframes popIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
-.res-denom{font-family:'Fredoka',sans-serif;font-size:0.82rem;color:rgba(255,255,255,0.3);margin-top:0.15rem}
-.res-verdict{font-family:'Fredoka',sans-serif;font-size:1rem;color:rgba(255,255,255,0.5);margin-top:0.5rem}
-.breakdown{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1.25rem;max-height:220px;overflow-y:auto}
-.breakdown::-webkit-scrollbar{width:3px}
-.breakdown::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:4px}
-.rev{background:rgba(255,255,255,0.04);border-radius:8px;padding:0.55rem 0.85rem;display:grid;grid-template-columns:14px 1fr;gap:0.55rem;align-items:start;border-left:3px solid transparent;transition:transform 0.2s}
-.rev:hover{transform:translateX(3px)}
-.rev.ok{border-left-color:#4ade80}.rev.ng{border-left-color:#f87171}
-.rev-icon{font-size:9px;margin-top:4px}
-.ok .rev-icon{color:#4ade80}.ng .rev-icon{color:#f87171}
-.rev-q{font-size:0.76rem;color:rgba(255,255,255,0.5);line-height:1.4}
-.rev-a{font-size:0.7rem;color:rgba(255,255,255,0.25);margin-top:0.15rem}
-.ok .rev-a{color:rgba(74,222,128,0.65)}
-.res-btns{display:flex;gap:0.6rem}
-.btn-ghost{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:#f0eeff;font-family:'Lilita One',cursive;font-size:1rem;padding:0.9rem;cursor:pointer;transition:opacity 0.2s,transform 0.15s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
-.btn-ghost:hover{opacity:0.8;transform:translateY(-2px)}
-.credits{width:100%;max-width:520px;border-top:1px solid rgba(255,255,255,0.07);padding-top:1.5rem;margin-top:2.5rem;text-align:center}
-.credits-title{font-family:'Fredoka',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.18);margin-bottom:0.9rem}
-.credits-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem}
-.credit-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:0.85rem 0.65rem;transition:transform 0.2s,border-color 0.2s}
-.credit-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.15)}
-.credit-role{font-family:'Fredoka',sans-serif;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:0.3rem}
-.credit-name{font-family:'Righteous',cursive;font-size:0.88rem;color:#ffd166;line-height:1.2}
-.credit-detail{font-size:0.66rem;color:rgba(255,255,255,0.25);margin-top:0.2rem}
-</style>
-</head>
-<body>
-<div id="gt">
-  <div class="stars" id="stars-bg"></div>
-  <div class="ripple-overlay" id="ripple-overlay"></div>
- 
-  <!-- WELCOME -->
-  <div class="screen active" id="s-welcome">
-    <div class="welcome-wrap">
-      <div class="wl-eyebrow"><i class="ti ti-sparkles"></i> Powered by AI</div>
-      <div class="wl-logo">GenTrivia</div>
-      <div class="wl-tagline">Pick any topic in the world.<br>We'll build your quiz on the spot.</div>
-      <button class="wl-btn" onclick="rippleGo(event,'s-welcome','s-setup','up')">
-        <i class="ti ti-bolt" style="font-size:18px"></i> Start your trivia with GentritAI
-      </button>
-      <div class="wl-badges">
-        <div class="badge"><i class="ti ti-brain" style="font-size:13px"></i> AI-Generated</div>
-        <div class="badge"><i class="ti ti-infinity" style="font-size:13px"></i> Unlimited Topics</div>
-        <div class="badge"><i class="ti ti-trophy" style="font-size:13px"></i> Track Your Score</div>
-      </div>
-      <div class="wl-deco">
-        <div class="deco-card"><div class="deco-num">∞</div><div class="deco-lbl">Topics</div></div>
-        <div class="deco-card"><div class="deco-num">4</div><div class="deco-lbl">Difficulties</div></div>
-        <div class="deco-card"><div class="deco-num">20</div><div class="deco-lbl">Max Questions</div></div>
-      </div>
-    </div>
-    <div class="credits">
-      <div class="credits-title">Credits</div>
-      <div class="credits-grid">
-        <div class="credit-card"><div class="credit-role">Creator</div><div class="credit-name">Gentrit Banulla</div><div class="credit-detail">+383 49 579 177</div></div>
-        <div class="credit-card"><div class="credit-role">AI Engine</div><div class="credit-name">Gemini</div><div class="credit-detail">by Google</div></div>
-        <div class="credit-card"><div class="credit-role">Hosted by</div><div class="credit-name">GitHub</div><div class="credit-detail">Pages</div></div>
-      </div>
-    </div>
-  </div>
- 
-  <!-- SETUP -->
-  <div class="screen" id="s-setup" style="justify-content:flex-start;padding-top:3rem">
-    <div class="setup-wrap">
-      <button class="setup-back" onclick="rippleGo(event,'s-setup','s-welcome','down')"><i class="ti ti-arrow-left"></i> Back</button>
-      <div class="setup-header">
-        <div class="setup-title">Build Your Quiz</div>
-        <div class="setup-sub">Choose your topic, difficulty and length</div>
-      </div>
-      <div class="card">
-        <div class="field">
-          <div class="field-label"><i class="ti ti-search" style="font-size:15px"></i> What topic?</div>
-          <input class="gt-inp" id="gt-topic" type="text" placeholder="e.g. Space Exploration, Jazz, Ancient Egypt…" maxlength="60" />
-        </div>
-        <div class="field">
-          <div class="field-label"><i class="ti ti-flame" style="font-size:15px"></i> Difficulty</div>
-          <div class="diff-grid">
-            <button class="diff-btn sel" data-diff="easy" onclick="pickDiff(this)">Easy</button>
-            <button class="diff-btn" data-diff="medium" onclick="pickDiff(this)">Medium</button>
-            <button class="diff-btn" data-diff="hard" onclick="pickDiff(this)">Hard</button>
-            <button class="diff-btn" data-diff="expert" onclick="pickDiff(this)">Expert</button>
-          </div>
-        </div>
-        <div class="field">
-          <div class="field-label"><i class="ti ti-list-numbers" style="font-size:15px"></i> Number of questions</div>
-          <div class="count-row">
-            <button class="count-btn" data-count="5" onclick="pickCount(this)">5</button>
-            <button class="count-btn sel" data-count="10" onclick="pickCount(this)">10</button>
-            <button class="count-btn" data-count="15" onclick="pickCount(this)">15</button>
-            <button class="count-btn" data-count="20" onclick="pickCount(this)">20</button>
-          </div>
-        </div>
-        <button class="gt-start" id="gt-startbtn" onclick="startGame(event)">
-          <i class="ti ti-rocket" style="font-size:16px"></i> Launch Quiz
-        </button>
-        <div class="gt-status" id="gt-status"></div>
-      </div>
-    </div>
-  </div>
- 
-  <!-- GAME -->
-  <div class="screen" id="s-game" style="justify-content:flex-start;padding-top:2.5rem">
-    <div class="game-wrap">
-      <div class="card">
-        <div class="hud">
-          <div class="hud-topic" id="hud-topic"></div>
-          <div class="hud-right">
-            <div class="hud-q" id="hud-qnum"></div>
-            <div class="hud-score"><i class="ti ti-star" style="font-size:12px;margin-right:2px"></i><span id="hud-score">0</span></div>
-          </div>
-        </div>
-        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
-        <div class="q-num" id="q-num"></div>
-        <div class="q-text" id="q-text"></div>
-        <div class="opts" id="opts"></div>
-        <div class="fact-box" id="fact-box"><div class="fact-label">Did you know</div><span id="fact-text"></span></div>
-        <div class="next-row"><button class="gt-next" id="gt-next" onclick="nextQ()">Next <i class="ti ti-arrow-right"></i></button></div>
-      </div>
-    </div>
-  </div>
- 
-  <!-- RESULT -->
-  <div class="screen" id="s-result" style="justify-content:flex-start;padding-top:2.5rem">
-    <div class="game-wrap">
-      <div class="card">
-        <div class="res-hero">
-          <div class="res-ring">
-            <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
-              <defs><linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#ff6b9d"/></linearGradient></defs>
-              <circle cx="65" cy="65" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
-              <circle id="res-arc" cx="65" cy="65" r="56" fill="none" stroke="url(#ag)" stroke-width="7" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" transform="rotate(-90 65 65)" style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)"/>
-            </svg>
-          </div>
-          <div class="res-num" id="res-num"></div>
-          <div class="res-denom" id="res-denom"></div>
-          <div class="res-verdict" id="res-verdict"></div>
-        </div>
-        <div class="breakdown" id="breakdown"></div>
-        <div class="res-btns">
-          <button class="gt-start" style="flex:1" onclick="rippleGo(event,'s-result','s-setup','down')"><i class="ti ti-settings" style="font-size:15px"></i> New Topic</button>
-          <button class="btn-ghost" onclick="replayGame()"><i class="ti ti-refresh" style="font-size:15px"></i> Replay</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
- 
-<script type="importmap">
-{"imports":{"@google/genai":"https://esm.run/@google/genai"}}
-</script>
 <script type="module">
-import { GoogleGenAI } from '@google/genai';
+const GROQ_KEY = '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';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
  
-const GEMINI_KEY = 'AIzaSyANgc_6c1QoRjYaj4Deuxup1Vnuw32KPMk';
-const ai = new GoogleGenAI({ apiKey: GEMINI_KEY });
- 
-// Stars
 (function(){
   const bg=document.getElementById('stars-bg');
   for(let i=0;i<70;i++){
@@ -265,7 +14,6 @@ const ai = new GoogleGenAI({ apiKey: GEMINI_KEY });
  
 let qs=[],cur=0,score=0,topic='',hist=[],selDiff='easy',selCount=10;
  
-// expose helpers to global scope for onclick attributes
 window.rippleGo = function(e, fromId, toId, dir) {
   const overlay=document.getElementById('ripple-overlay');
   const circle=document.createElement('div');circle.className='ripple-circle';
@@ -276,7 +24,8 @@ window.rippleGo = function(e, fromId, toId, dir) {
   setTimeout(()=>showScreen(fromId,toId,dir),200);
 };
  
-function showScreen(fromId, toId, dir='up'){
+function showScreen(fromId, toId, dir){
+  dir = dir || 'up';
   const from=document.getElementById(fromId);
   const to=document.getElementById(toId);
   from.classList.remove('active');
@@ -296,33 +45,42 @@ window.pickCount = function(el){
   el.classList.add('sel'); selCount=parseInt(el.dataset.count);
 };
  
-window.startGame = async function(e){
+window.startGame = async function(){
   topic=document.getElementById('gt-topic').value.trim();
   if(!topic){document.getElementById('gt-status').textContent='Please enter a topic first.';return}
   const btn=document.getElementById('gt-startbtn');
   const st=document.getElementById('gt-status');
   btn.disabled=true;
-  st.innerHTML='<div class="spin"></div> Generating your challenge…';
+  st.innerHTML='<div class="spin"></div> Generating your challenge...';
  
-  const prompt=`You are a trivia engine. Generate exactly ${selCount} unique trivia questions about "${topic}" at ${selDiff} difficulty. Return ONLY valid JSON, no explanation, no markdown fences. Format: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"fact":"One interesting fact."}]} The answer field is the 0-based index of the correct option. Vary which position is correct across questions.`;
+  const prompt='You are a trivia engine. Generate exactly '+selCount+' unique trivia questions about "'+topic+'" at '+selDiff+' difficulty. Return ONLY valid JSON, no explanation, no markdown fences. Format: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"fact":"One interesting fact."}]} The answer field is the 0-based index of the correct option. Vary which position is correct across questions.';
  
   try {
-    const result = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
-      contents: prompt,
+    const res = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer '+GROQ_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 3000,
+        temperature: 0.7
+      })
     });
-    let raw = result.text.replace(/```json|```/g,'').trim();
+    const data = await res.json();
+    let raw = data.choices[0].message.content.replace(/```json|```/g,'').trim();
     qs=JSON.parse(raw).questions; cur=0; score=0; hist=[];
  
-    // ripple then transition
     const overlay=document.getElementById('ripple-overlay');
     const circle=document.createElement('div');circle.className='ripple-circle';
-    circle.style.cssText=`width:80px;height:80px;left:calc(50% - 40px);top:50%`;
+    circle.style.cssText='width:80px;height:80px;left:calc(50% - 40px);top:50%';
     overlay.appendChild(circle);setTimeout(()=>circle.remove(),800);
     setTimeout(()=>{showScreen('s-setup','s-game','up');renderQ();},220);
   } catch(err) {
     console.error(err);
-    st.innerHTML='Could not generate questions. Check your API key or try again.';
+    st.innerHTML='Could not generate questions. Try again.';
     btn.disabled=false;
   }
 };
@@ -330,26 +88,26 @@ window.startGame = async function(e){
 function renderQ(){
   const q=qs[cur];
   document.getElementById('hud-topic').textContent=topic;
-  document.getElementById('hud-qnum').textContent=`${cur+1} / ${qs.length}`;
+  document.getElementById('hud-qnum').textContent=(cur+1)+' / '+qs.length;
   document.getElementById('hud-score').textContent=score;
-  document.getElementById('prog-fill').style.width=`${(cur/qs.length)*100}%`;
-  document.getElementById('q-num').textContent=`Question ${cur+1}`;
+  document.getElementById('prog-fill').style.width=((cur/qs.length)*100)+'%';
+  document.getElementById('q-num').textContent='Question '+(cur+1);
   document.getElementById('q-text').textContent=q.q;
   document.getElementById('fact-box').className='fact-box';
   document.getElementById('fact-text').textContent='';
   document.getElementById('gt-next').style.display='none';
   const letters=['A','B','C','D'];
   const cont=document.getElementById('opts');cont.innerHTML='';
-  q.options.forEach((opt,i)=>{
+  q.options.forEach(function(opt,i){
     const btn=document.createElement('button');btn.className='opt';
-    btn.innerHTML=`<span class="opt-ltr">${letters[i]}</span><span>${opt}</span>`;
-    btn.onclick=()=>pick(i,btn,q);
+    btn.innerHTML='<span class="opt-ltr">'+letters[i]+'</span><span>'+opt+'</span>';
+    btn.onclick=function(){pick(i,btn,q)};
     cont.appendChild(btn);
   });
 }
  
 function pick(idx,el,q){
-  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt').forEach(function(b){b.disabled=true});
   const correct=idx===q.answer;
   el.classList.add(correct?'ok':'ng');
   document.querySelectorAll('.opt')[q.answer].classList.add('ok');
@@ -357,7 +115,7 @@ function pick(idx,el,q){
   document.getElementById('fact-text').textContent=q.fact;
   document.getElementById('fact-box').className='fact-box show';
   document.getElementById('gt-next').style.display='block';
-  hist.push({q:q.q,correct,ans:q.options[q.answer]});
+  hist.push({q:q.q,correct:correct,ans:q.options[q.answer]});
 }
  
 window.nextQ = function(){cur++;if(cur>=qs.length){showResult();return}renderQ()};
@@ -366,14 +124,14 @@ function showResult(){
   showScreen('s-game','s-result','up');
   const total=qs.length,pct=score/total;
   document.getElementById('res-num').textContent=score;
-  document.getElementById('res-denom').textContent=`out of ${total}`;
-  const verdicts=[[1,'Perfect score — flawless! 🏆'],[0.8,'Outstanding! 🌟'],[0.6,'Solid effort! 💪'],[0.4,'Keep practicing! 📚'],[0,'Better luck next time! 🎯']];
-  document.getElementById('res-verdict').textContent=verdicts.find(([t])=>pct>=t)[1];
-  setTimeout(()=>{document.getElementById('res-arc').style.strokeDashoffset=351.9*(1-pct)},300);
+  document.getElementById('res-denom').textContent='out of '+total;
+  const verdicts=[[1,'Perfect score - flawless!'],[0.8,'Outstanding!'],[0.6,'Solid effort!'],[0.4,'Keep practicing!'],[0,'Better luck next time!']];
+  document.getElementById('res-verdict').textContent=verdicts.find(function(v){return pct>=v[0]})[1];
+  setTimeout(function(){document.getElementById('res-arc').style.strokeDashoffset=351.9*(1-pct)},300);
   const bd=document.getElementById('breakdown');bd.innerHTML='';
-  hist.forEach(h=>{
+  hist.forEach(function(h){
     const d=document.createElement('div');d.className='rev '+(h.correct?'ok':'ng');
-    d.innerHTML=`<div class="rev-icon">${h.correct?'✓':'✗'}</div><div><div class="rev-q">${h.q}</div><div class="rev-a">${h.correct?'Correct':'Answer: '+h.ans}</div></div>`;
+    d.innerHTML='<div class="rev-icon">'+(h.correct?'&#10003;':'&#10007;')+'</div><div><div class="rev-q">'+h.q+'</div><div class="rev-a">'+(h.correct?'Correct':'Answer: '+h.ans)+'</div></div>';
     bd.appendChild(d);
   });
 }
